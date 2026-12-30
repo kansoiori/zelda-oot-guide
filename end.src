@@ -1,0 +1,64 @@
+</main><footer>少＝少年，成＝成年，夜＝夜间。首访按本攻略顺序，含取得本关道具后的折返。主线迷宫打完先捡心之容器，36 枚碎片另计。统计按清单项目计算，不代表游戏存档完成率。部分主线及装备说明仍参考经典版，未逐项实机验证。<br>
+<a href="https://www.nintendo.com/us/store/products/the-legend-of-zelda-ocarina-of-time-switch-2/">任天堂</a> · <a href="https://www.videogameschronicle.com/guide/zelda-ocarina-of-time-switch-2-all-gold-skulltula-locations-and-which-have-moved/">蜘蛛分区</a> · <a href="https://www.nintendolife.com/guides/zelda-ocarina-of-time-heart-piece-locations-switch-2">心之碎片</a> · <a href="https://www.gameclubz.com/ocarina-of-time-remake-water-temple-guide/">水之神殿</a> · <a href="https://www.videogameschronicle.com/guide/zelda-oot-remake-scarecrow-song-explained-unlock/">稻草人之歌</a> · <a href="https://zeldacentral.com/games/ocarina-of-time-remake/side-quests/">支线与奶牛</a> · <a href="https://zeldacollection.de/en/walkthroughs/ocarina-of-time-switch-2/big-poes/">大幽灵</a> · <a href="https://questfern.com/oot/guides/secret-grottos/">隐藏洞穴</a> · <a href="https://questfern.com/oot/guides/fairy-thoughts/">妖精笔记</a></footer>
+<script>
+const all=(s,root=document)=>Array.from(root.querySelectorAll(s)),get=id=>document.getElementById(id),q=get('q'),menu=get('jump'),labels=all('label'),sections=all('section'),tabs=all('#filters button'),main=all('[data-k=主] input'),extras=all('label:not([data-k=主]) input[id]'),key='oot-cn-v1',side='oot-cn-collect-v1'
+let mode='主',missing=false,save=true
+try{
+let a=JSON.parse(localStorage.getItem(key)||'[]'),b=new Set(JSON.parse(localStorage.getItem(side)||'[]'))
+main.forEach((x,i)=>x.checked=!!a[i]);extras.forEach(x=>x.checked=b.has(x.id))
+}catch{save=false}
+const done=x=>x.checked
+const copies=all('input[data-ref]'),sideGoals=[...new Set(all('.quest input').map(x=>get(x.dataset.ref||x.id)))]
+function sync(){for(const x of copies)x.checked=get(x.dataset.ref).checked}
+sync()
+function update(){
+try{localStorage.setItem(key,JSON.stringify(main.map(done)));localStorage.setItem(side,JSON.stringify(extras.filter(done).map(x=>x.id)))}catch{save=false}
+let n=main.filter(done).length
+get('count').textContent='主线 '+n+'/'+main.length+(save?' · 本机已保存':' · 仅本次有效')
+get('bar').max=main.length;get('bar').value=n
+get('stats').textContent='支线 '+sideGoals.filter(done).length+'/'+sideGoals.length+'　'+Object.entries({蛛:'蜘蛛',心:'碎片',容:'容器',曲:'乐曲',装:'装备与任务'}).map(([k,v])=>{let a=all('[data-k='+k+'] input');return v+' '+a.filter(done).length+'/'+a.length}).join('　')
+all('article').forEach(a=>{let xs=all('label:not([hidden]) input',a);a.querySelector('small').textContent=missing?'剩 '+xs.length:xs.filter(done).length+'/'+xs.length})
+}
+function filter(){
+let t=q.value.trim().toLowerCase(),m=t?'全':mode
+tabs.forEach(b=>b.classList.toggle('active',b.value===m))
+menu.replaceChildren(new Option('跳转章节 / 地区',''))
+sections.forEach((s,i)=>{
+let a=s.querySelector('article'),h=s.querySelector('h2').textContent,p=a?a.querySelector('h3').firstChild.textContent.trim():'',d=i<17
+let hit=(h+p+(a?a.querySelector('p').textContent:'')).toLowerCase().includes(t)
+const hint=s.querySelector('.hint')
+if(hint){
+ for(const l of all('label',hint))l.hidden=missing&&l.querySelector('input').checked
+ hint.hidden=m!=='主'||!hint.querySelector('label:not([hidden])')
+}
+for(let x of all(':scope > label,article label,:scope > details:not(.hint),aside',s)){
+let k=x.dataset.k||'主'
+x.hidden=!(m==='全'||m===k||m==='主'&&d||m==='迷'&&d&&k!=='主')||(!hit&&!x.textContent.toLowerCase().includes(t))||(missing&&(!x.querySelector('input')||x.querySelector('input').checked))
+}
+if(a)a.hidden=!a.querySelector('label:not([hidden])')&&!(t&&a.querySelector('p').textContent.includes(t)&&!missing)
+s.hidden=!(s.querySelector(':scope > :not(h2):not([hidden])'))
+if(!s.hidden)menu.add(new Option(d?h:(s.classList.contains('quest')?'支线 · ':'')+p,i))
+})
+get('note').textContent=menu.options.length===1?'没有匹配项。可清空搜索或显示已完成项。':t?'正在全部分类搜索。清空后返回原分类。':({支:'第几章表示最早准备时机。按条目说明分时代完成，勾选与主线提醒和收集页同步。洞穴按入口计，个别位置待复核。',主:'每章先列迷宫收集，再列通关步骤。部分流程沿用经典版。',迷:'首访包含拿到本关道具后折返。标有回访或稻草人的项目需满足额外条件。',蛛:'少＝少年，成＝成年，夜＝夜间。野外 56 只，迷宫 44 只。击败后记得取徽章。',心:'少＝少年，成＝成年。每 4 枚合成一颗心，8 个首领容器另计。',曲:'按游戏内曲谱演奏。下方列出学习地点和用途。',装:'含迷宫装备、通关奖励、升级和换物。不计普通补给、临时钥匙及 amiibo 外观。',全:'少＝少年，成＝成年，夜＝夜间。各分类共享同一份勾选记录。'})[m]
+update()
+}
+all('.jumpQuest').forEach(btn=>btn.onclick=()=>{
+ mode='支';missing=false;q.value='';get('remain').textContent='只看未完成';filter()
+ get('filters').scrollLeft=0
+ all('.quest')[Number(btn.dataset.go)].scrollIntoView()
+})
+function topPage(){window.scrollTo(0,0)}
+tabs.forEach(b=>b.onclick=()=>{mode=b.value;q.value='';filter();topPage()})
+labels.forEach(l=>l.querySelector('input').onchange=e=>{
+ const x=e.target
+ if(x.dataset.ref)get(x.dataset.ref).checked=x.checked
+ sync()
+ missing?filter():update()
+})
+get('remain').onclick=()=>{missing=!missing;get('remain').textContent=missing?'显示已完成项':'只看未完成';filter()}
+q.oninput=()=>{filter();topPage()}
+menu.onchange=()=>{if(menu.value!=='')sections[menu.value].scrollIntoView();menu.value=''}
+get('resume').onclick=()=>{get('filters').scrollLeft=0;mode='主';missing=false;get('remain').textContent='只看未完成';q.value='';filter();let x=main.find(x=>!x.checked);if(x)x.parentElement.scrollIntoView();else topPage()}
+filter()
+</script></html>
+
